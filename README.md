@@ -1,6 +1,6 @@
 # toggletrace
 
-Trace and audit feature toggles across your codebase.
+A cli to deterministically identify and configure feature flags in an application.
 
 ## Installation
 
