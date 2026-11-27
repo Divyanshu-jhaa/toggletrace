@@ -1,3 +1,5 @@
+import re
+
 from typer.testing import CliRunner
 
 from toggletrace import __version__
@@ -5,13 +7,20 @@ from toggletrace.cli import app
 
 runner = CliRunner()
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _strip_ansi(text: str) -> str:
+    return _ANSI_RE.sub("", text)
+
 
 def test_help_exits_zero() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    assert "Usage" in result.output or "usage" in result.output.lower()
-    assert "--version" in result.output
-    assert "--help" in result.output
+    output = _strip_ansi(result.output)
+    assert "Usage" in output or "usage" in output.lower()
+    assert "--version" in output
+    assert "--help" in output
 
 
 def test_version_flag() -> None:
@@ -31,8 +40,9 @@ def test_no_args_shows_help() -> None:
     # no_args_is_help=True -> exit 0 with help, or 2 depending on Typer version;
     # we assert help is shown and exit is 0 or 2 consistently
     assert result.exit_code in (0, 2)
-    assert "Usage" in result.output or "usage" in result.output.lower()
-    assert "Trace and audit" in result.output
+    output = _strip_ansi(result.output)
+    assert "Usage" in output or "usage" in output.lower()
+    assert "Trace and audit" in output
 
 
 def test_help_matches_module_invocation() -> None:
