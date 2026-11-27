@@ -1,0 +1,29 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Set up Python
+        run: uv python install 3.11
+      - name: Install dependencies
+        run: uv sync --dev
+      - name: Build
+        run: uv build
+      - name: Publish to PyPI
+        run: uv publish
+        # Trusted Publishing via OIDC - no token needed when PyPI project is configured
+        # Fallback: set UV_PUBLISH_TOKEN secret if not using trusted publishing
